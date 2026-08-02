@@ -76,7 +76,7 @@ export default function FinalAct({ onFold, reduced }: Props) {
             delay: at(lastLineAt + 1.8 + REST.beforeFoldAction),
             ease: EASE_OUT,
           }}
-          className="group mt-16 rounded-full border border-gold/25 bg-gold/[0.04] px-8 py-3.5 font-sans text-[10.5px] uppercase tracking-widest2 text-gold transition-all duration-700 hover:border-gold/50 hover:bg-gold/[0.09] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/70 sm:mt-20"
+          className="control group mt-16 border border-gold/25 bg-gold/[0.04] px-8 py-3.5 font-sans text-[10.5px] uppercase tracking-widest2 text-gold transition-all duration-700 hover:border-gold/50 hover:bg-gold/[0.09] sm:mt-20"
         >
           {FINALE.action}
         </motion.button>

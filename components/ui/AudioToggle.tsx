@@ -21,7 +21,7 @@ export default function AudioToggle() {
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 2, delay: 2.4, ease: EASE_OUT }}
-      className="glass group fixed right-5 top-5 z-[60] flex items-center gap-2.5 rounded-full py-2 pl-3 pr-3.5 text-ink-secondary transition-colors duration-500 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/50 sm:right-7 sm:top-7"
+      className="glass control pin-top pin-right group fixed z-[60] gap-2.5 pl-4 pr-4 text-ink-secondary transition-colors duration-500 hover:text-ink-primary"
     >
       <span className="relative flex h-4 w-4 items-center justify-center">
         <AnimatePresence mode="wait" initial={false}>

@@ -7,18 +7,22 @@ import { BURN_ORIGIN } from '@/lib/paper';
 /**
  * The burn.
  *
- * A fractal-noise field is added to a diagonal gradient, then hard-thresholded
- * by a steep `feComponentTransfer`. Sweeping the threshold turns a static noise
- * field into an advancing, ragged burn line — organic, and cheap enough to run
- * at 60fps because only one attribute changes per frame.
+ * A fractal-noise field is added to a radial gradient anchored on one corner
+ * of the paper, then hard-thresholded by a steep `feComponentTransfer`.
+ * Sweeping the threshold turns a static noise field into a ragged burn line
+ * spreading out from that corner — organic, and cheap enough to run at any
+ * refresh rate because only one attribute changes per frame.
  *
  * Two masks are produced from the same field:
  *   - `paper`, which is what remains of the receipt
  *   - `ember`, thresholded slightly behind it, so the strip of ember that
  *     survives just past the paper's edge becomes the glowing rim
  *
- * The mask lives in objectBoundingBox units, so one definition fits the
- * receipt at any size without recalculating anything on resize.
+ * Everything is expressed in user space at the paper's real pixel size rather
+ * than in `objectBoundingBox` units. It's more work — the size has to be fed
+ * in and the noise frequency derived from it — but object-bounding-box mask
+ * content on an HTML element is the least reliably implemented corner of CSS
+ * masking, and this is the path every browser handles the same way.
  */
 
 /** Steepness of the threshold. Higher = harder, more paper-like edge. */
@@ -31,9 +35,16 @@ const EMBER_LAG = 2.3;
 /** How much the rim is allowed to swell and shrink as it breathes. */
 const EMBER_LIVELINESS = 0.55;
 
+/** Noise cycles across the paper's width and height. */
+const NOISE_X = 9;
+const NOISE_Y = 4;
+
 type Props = {
   id: string;
   progress: MotionValue<number>;
+  /** The paper's rendered size in CSS pixels. */
+  width: number;
+  height: number;
   /**
    * Live 0–1 flicker. Widens and narrows the ember rim so the burning edge
    * moves even between frames of the sweep — a fire is never still.
@@ -41,7 +52,13 @@ type Props = {
   flicker?: MotionValue<number>;
 };
 
-export default function BurnDefs({ id, progress, flicker }: Props) {
+export default function BurnDefs({
+  id,
+  progress,
+  width,
+  height,
+  flicker,
+}: Props) {
   const paperFuncs = useRef<SVGFEFuncRElement[]>([]);
   const emberFuncs = useRef<SVGFEFuncRElement[]>([]);
 
@@ -74,26 +91,29 @@ export default function BurnDefs({ id, progress, flicker }: Props) {
 
   const channels = ['R', 'G', 'B'] as const;
 
+  // Nothing to draw until the paper has been measured.
+  if (width <= 0 || height <= 0) return null;
+
   const renderFilter = (
     filterId: string,
-    seedOffset: number,
     store: React.RefObject<SVGFEFuncRElement[]>,
     startIntercept: number
   ) => (
     <filter
       id={filterId}
+      filterUnits="userSpaceOnUse"
       x="0"
       y="0"
-      width="100%"
-      height="100%"
+      width={width}
+      height={height}
       colorInterpolationFilters="sRGB"
     >
-      {/* Paper fibre. Stretched vertically to echo a tall, narrow receipt. */}
+      {/* Paper fibre, stretched to echo a tall, narrow receipt. */}
       <feTurbulence
         type="fractalNoise"
-        baseFrequency="9 4"
+        baseFrequency={`${NOISE_X / width} ${NOISE_Y / height}`}
         numOctaves="4"
-        seed={17 + seedOffset}
+        seed="17"
         result="noise"
       />
       {/* Flatten the noise to grey with a solid alpha. */}
@@ -134,8 +154,28 @@ export default function BurnDefs({ id, progress, flicker }: Props) {
         <feFuncA type="linear" slope="0" intercept="1" />
       </feComponentTransfer>
       {/* A breath of blur so the burn line isn't aliased. */}
-      <feGaussianBlur in="cut" stdDeviation="0.0022" />
+      <feGaussianBlur in="cut" stdDeviation="0.9" />
     </filter>
+  );
+
+  const renderMask = (maskId: string, filterId: string) => (
+    <mask
+      id={maskId}
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width={width}
+      height={height}
+    >
+      <rect
+        x="0"
+        y="0"
+        width={width}
+        height={height}
+        fill={`url(#${id}-gradient)`}
+        filter={`url(#${filterId})`}
+      />
+    </mask>
   );
 
   return (
@@ -160,51 +200,15 @@ export default function BurnDefs({ id, progress, flicker }: Props) {
           <stop offset="100%" stopColor="#ffffff" />
         </radialGradient>
 
-        {renderFilter(`${id}-filter-paper`, 0, paperFuncs, INTERCEPT_START)}
+        {renderFilter(`${id}-filter-paper`, paperFuncs, INTERCEPT_START)}
         {renderFilter(
           `${id}-filter-ember`,
-          0,
           emberFuncs,
           INTERCEPT_START + EMBER_LAG
         )}
 
-        <mask
-          id={`${id}-mask-paper`}
-          maskUnits="objectBoundingBox"
-          maskContentUnits="objectBoundingBox"
-          x="0"
-          y="0"
-          width="1"
-          height="1"
-        >
-          <rect
-            x="0"
-            y="0"
-            width="1"
-            height="1"
-            fill={`url(#${id}-gradient)`}
-            filter={`url(#${id}-filter-paper)`}
-          />
-        </mask>
-
-        <mask
-          id={`${id}-mask-ember`}
-          maskUnits="objectBoundingBox"
-          maskContentUnits="objectBoundingBox"
-          x="0"
-          y="0"
-          width="1"
-          height="1"
-        >
-          <rect
-            x="0"
-            y="0"
-            width="1"
-            height="1"
-            fill={`url(#${id}-gradient)`}
-            filter={`url(#${id}-filter-ember)`}
-          />
-        </mask>
+        {renderMask(`${id}-mask-paper`, `${id}-filter-paper`)}
+        {renderMask(`${id}-mask-ember`, `${id}-filter-ember`)}
       </defs>
     </svg>
   );

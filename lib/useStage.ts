@@ -37,23 +37,19 @@ export function usePrefersReducedMotion() {
 }
 
 /**
- * Keeps `--vh` pointing at the real viewport height so mobile browser
- * chrome can't clip the stage mid-scene.
+ * True on narrow viewports. Used to trade a little visual richness for frame
+ * budget on phones, not to change the layout — that's all CSS.
  */
-export function useViewportUnit() {
+export function useIsCompact(query = '(max-width: 640px)') {
+  const [compact, setCompact] = useState(false);
+
   useEffect(() => {
-    const set = () => {
-      document.documentElement.style.setProperty(
-        '--vh',
-        `${window.innerHeight * 0.01}px`
-      );
-    };
-    set();
-    window.addEventListener('resize', set);
-    window.addEventListener('orientationchange', set);
-    return () => {
-      window.removeEventListener('resize', set);
-      window.removeEventListener('orientationchange', set);
-    };
-  }, []);
+    const mq = window.matchMedia(query);
+    setCompact(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setCompact(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [query]);
+
+  return compact;
 }

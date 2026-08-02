@@ -105,7 +105,7 @@ export default function CreditsAct({
             <motion.div
               ref={listRef}
               style={{ y, opacity: ready ? 1 : 0 }}
-              className="absolute inset-x-0 top-0 flex flex-col items-center gap-[18vh] px-6 text-center"
+              className="absolute inset-x-0 top-0 flex flex-col items-center gap-[16dvh] px-7 text-center sm:gap-[18dvh]"
             >
               {CREDITS.map((credit) => (
                 <div key={credit.role} className="max-w-xl">
@@ -166,7 +166,7 @@ export default function CreditsAct({
       <button
         type="button"
         onClick={onComplete}
-        className="absolute bottom-9 right-8 z-20 rounded-full px-3 py-1.5 font-sans text-[10px] uppercase tracking-widest2 text-ink-secondary/70 transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60"
+        className="control pin-bottom pin-right absolute z-20 px-4 font-sans text-[10px] uppercase tracking-widest2 text-ink-secondary/70 transition-colors hover:text-ink-primary"
       >
         Skip
       </button>

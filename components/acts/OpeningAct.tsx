@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { OPENING_LINES } from '@/lib/content';
-import { DUR, EASE_OUT, EASE_SOFT } from '@/lib/motion';
+import { DUR, EASE_OUT, EASE_SOFT, REST } from '@/lib/motion';
 import { useEventCallback } from '@/lib/useStage';
 import DustField from '@/components/atmosphere/DustField';
 
@@ -34,17 +34,24 @@ export default function OpeningAct({
     const wait = (s: number, fn: () => void) =>
       timers.push(window.setTimeout(fn, s * 1000));
 
-    // Hold on black before the first word, so the fade-in is felt.
-    const lead = index === 0 ? (reduced ? 0.3 : DUR.bootBlack) : 0;
+    const isLast = index === OPENING_LINES.length - 1;
+
+    // Black before the first word, so the fade-in is felt. Black between the
+    // two lines, so the second one lands on its own.
+    const lead = reduced
+      ? 0.3
+      : index === 0
+        ? DUR.bootBlack
+        : DUR.betweenLines;
+
+    // And black again at the end, before the desk appears.
+    const tail = isLast ? (reduced ? 0.3 : REST.afterOpening) : 0;
 
     wait(lead, () => setVisible(true));
     wait(lead + inDur + holdDur, () => setVisible(false));
-    wait(lead + inDur + holdDur + outDur, () => {
-      if (index < OPENING_LINES.length - 1) {
-        setIndex((i) => i + 1);
-      } else {
-        onComplete();
-      }
+    wait(lead + inDur + holdDur + outDur + tail, () => {
+      if (isLast) onComplete();
+      else setIndex((i) => i + 1);
     });
 
     return () => timers.forEach(window.clearTimeout);

@@ -132,7 +132,14 @@ export default function FoldAct({ reduced }: Props) {
         className="relative flex h-full w-full items-center justify-center"
         style={{ perspective: '1500px' }}
       >
-        <div className="relative flex flex-col items-center">
+        {/*
+          The column is sized to the envelope — the widest thing in it — so
+          the absolutely positioned envelope layers can centre on `inset-x-0`.
+          Sized to the letter instead, they'd be wider than their containing
+          block and `mx-auto` would collapse to zero rather than going
+          negative, pushing the envelope off-centre.
+        */}
+        <div className="relative flex w-[min(80vw,300px)] flex-col items-center">
           {/* The letter. */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -176,12 +183,18 @@ export default function FoldAct({ reduced }: Props) {
             would float over the whole thing.
           */}
 
+          {/*
+            Centred with `inset-x-0 mx-auto`, not a translate utility: these
+            animate `y`, so Framer owns the transform property outright and
+            any Tailwind translate class on them would be silently dropped.
+          */}
+
           {/* Back wall, behind the letter. */}
           <motion.div
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: step >= 4 ? 1 : 0, y: step >= 4 ? 0 : 26 }}
             transition={{ duration: 1.4, ease: EASE_OUT }}
-            className="absolute left-1/2 top-1/2 z-10 h-[min(27vh,196px)] w-[min(80vw,300px)] -translate-x-1/2"
+            className="absolute inset-x-0 top-1/2 z-10 h-[min(27dvh,196px)]"
           >
             <div
               className="absolute inset-0 rounded-[3px]"
@@ -195,7 +208,7 @@ export default function FoldAct({ reduced }: Props) {
             animate={{ opacity: step >= 4 ? 1 : 0, y: step >= 4 ? 0 : 26 }}
             transition={{ duration: 1.4, ease: EASE_OUT }}
             style={{ perspective: '900px' }}
-            className="pointer-events-none absolute left-1/2 top-1/2 z-30 h-[min(27vh,196px)] w-[min(80vw,300px)] -translate-x-1/2"
+            className="pointer-events-none absolute inset-x-0 top-1/2 z-30 h-[min(27dvh,196px)]"
           >
             <div
               className="absolute inset-0 z-30 rounded-[3px] shadow-[0_16px_30px_rgba(0,0,0,0.45)]"
@@ -230,10 +243,11 @@ export default function FoldAct({ reduced }: Props) {
             {/* Wax, pressed where the flap meets the front. */}
             <motion.div
               initial={false}
+              // Centring lives in the animation, for the same reason.
               animate={
                 sealed
-                  ? { opacity: 1, scale: 1, rotate: -6 }
-                  : { opacity: 0, scale: 0.3, rotate: -22 }
+                  ? { opacity: 1, scale: 1, rotate: -6, x: '-50%', y: '-50%' }
+                  : { opacity: 0, scale: 0.3, rotate: -22, x: '-50%', y: '-50%' }
               }
               transition={{
                 type: 'spring',
@@ -241,7 +255,7 @@ export default function FoldAct({ reduced }: Props) {
                 damping: 14,
                 mass: 0.7,
               }}
-              className="absolute left-1/2 top-[62%] z-50 h-[46px] w-[46px] -translate-x-1/2 -translate-y-1/2"
+              className="absolute left-1/2 top-[62%] z-50 h-[46px] w-[46px]"
             >
               <WaxSeal />
             </motion.div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { EASE_OUT } from '@/lib/motion';
 import { between, randomFor } from '@/lib/random';
@@ -23,12 +23,7 @@ type Props = {
  * comes out weak. Each line here gets its own version of all three, seeded
  * from its own text so it's identical on every render and on the server.
  */
-export default function ReceiptLine({
-  label,
-  value,
-  delay,
-  emphasis = 'normal',
-}: Props) {
+function ReceiptLine({ label, value, delay, emphasis = 'normal' }: Props) {
   const strong = emphasis === 'strong';
 
   const flaws = useMemo(() => {
@@ -99,3 +94,10 @@ export default function ReceiptLine({
     </motion.div>
   );
 }
+
+/**
+ * All fifteen lines are static once printed. Memoising them means the two
+ * state changes the act does make — fitting the paper, and lighting it —
+ * don't re-render the entire receipt.
+ */
+export default memo(ReceiptLine);

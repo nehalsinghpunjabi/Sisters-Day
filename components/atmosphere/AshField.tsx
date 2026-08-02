@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import type { RefObject } from 'react';
 import { useCanvas, type CanvasScene } from '@/lib/useCanvas';
@@ -27,6 +27,8 @@ type Props = {
   /** Live 0–1 burn progress, written every frame by the burn animation. */
   progressRef: RefObject<number>;
   active: boolean;
+  /** Phones get a thinner field — same look, a third of the fill rate. */
+  compact?: boolean;
 };
 
 const MAX_ASH = 190;
@@ -40,7 +42,12 @@ const MAX_SMOKE = 34;
  * cutting, so the fire and its debris can never drift out of agreement. One
  * canvas and one rAF loop for all of it.
  */
-export default function AshField({ sourceRef, progressRef, active }: Props) {
+export default function AshField({
+  sourceRef,
+  progressRef,
+  active,
+  compact = false,
+}: Props) {
   const reduced = usePrefersReducedMotion();
 
   const canvasRef = useCanvas((): CanvasScene => {
@@ -48,10 +55,24 @@ export default function AshField({ sourceRef, progressRef, active }: Props) {
     const sparks: Particle[] = [];
     const smoke: Particle[] = [];
 
+    const budget = compact ? 0.55 : 1;
+    const maxAsh = Math.round(MAX_ASH * budget);
+    const maxSparks = Math.round(MAX_SPARKS * budget);
+    const maxSmoke = Math.round(MAX_SMOKE * budget);
+
     let ashDebt = 0;
     let sparkDebt = 0;
     let smokeDebt = 0;
     let time = 0;
+
+    /*
+     * Reading the paper's box forces a synchronous layout, and the burn has
+     * just written transforms to it. The paper moves slowly enough that
+     * refreshing this every few frames is indistinguishable, and it keeps the
+     * emitter off the layout critical path on phones.
+     */
+    let cachedRect: DOMRect | null = null;
+    let sinceMeasure = 99;
 
     return {
       frame(ctx, dt, w, h) {
@@ -61,7 +82,11 @@ export default function AshField({ sourceRef, progressRef, active }: Props) {
         const progress = progressRef.current ?? 0;
 
         if (active && el && progress > 0.001 && progress < 1) {
-          const rect = el.getBoundingClientRect();
+          if (++sinceMeasure >= 4 || !cachedRect) {
+            cachedRect = el.getBoundingClientRect();
+            sinceMeasure = 0;
+          }
+          const rect = cachedRect;
           // The same corner and radius the burn gradient uses.
           const originX = rect.left + rect.width * BURN_ORIGIN.x;
           const originY = rect.top + rect.height * BURN_ORIGIN.y;
@@ -87,11 +112,11 @@ export default function AshField({ sourceRef, progressRef, active }: Props) {
             p.y > rect.top - 24 &&
             p.y < rect.bottom + 24;
 
-          ashDebt += intensity * 130 * dt;
+          ashDebt += intensity * 130 * budget * dt;
           while (ashDebt >= 1) {
             ashDebt -= 1;
             const p = onFront();
-            if (!onPaper(p) || ash.length >= MAX_ASH) continue;
+            if (!onPaper(p) || ash.length >= maxAsh) continue;
             ash.push({
               x: p.x,
               y: p.y,
@@ -109,11 +134,11 @@ export default function AshField({ sourceRef, progressRef, active }: Props) {
           }
 
           // Sparks: fewer, faster, brighter, gone almost at once.
-          sparkDebt += intensity * 26 * dt;
+          sparkDebt += intensity * 26 * budget * dt;
           while (sparkDebt >= 1) {
             sparkDebt -= 1;
             const p = onFront();
-            if (!onPaper(p) || sparks.length >= MAX_SPARKS) continue;
+            if (!onPaper(p) || sparks.length >= maxSparks) continue;
             const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
             const speed = 90 + Math.random() * 150;
             sparks.push({
@@ -133,11 +158,11 @@ export default function AshField({ sourceRef, progressRef, active }: Props) {
           }
 
           // Smoke: slow, wide, barely there.
-          smokeDebt += intensity * 9 * dt;
+          smokeDebt += intensity * 9 * budget * dt;
           while (smokeDebt >= 1) {
             smokeDebt -= 1;
             const p = onFront();
-            if (!onPaper(p) || smoke.length >= MAX_SMOKE) continue;
+            if (!onPaper(p) || smoke.length >= maxSmoke) continue;
             smoke.push({
               x: p.x,
               y: p.y,

@@ -10,7 +10,7 @@ import SkipHint from '@/components/ui/SkipHint';
 import OpeningAct from '@/components/acts/OpeningAct';
 import ReceiptAct from '@/components/acts/ReceiptAct';
 import LetterAct from '@/components/acts/LetterAct';
-import { usePrefersReducedMotion, useViewportUnit } from '@/lib/useStage';
+import { usePrefersReducedMotion } from '@/lib/useStage';
 
 /*
  * The last three acts can't be reached for a couple of minutes, so they are
@@ -52,7 +52,6 @@ const ANNOUNCEMENT: Record<Act, string> = {
 
 function Stage() {
   const reduced = usePrefersReducedMotion();
-  useViewportUnit();
 
   const [act, setAct] = useState<Act>('opening');
   /**
@@ -194,7 +193,7 @@ function ReplayHint({ onReplay }: { onReplay: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 2.5, delay: 20 }}
-      className="fixed bottom-7 left-1/2 z-[60] -translate-x-1/2 rounded-full px-4 py-2 font-sans text-[9.5px] uppercase tracking-widest2 text-ink-secondary/60 transition-colors duration-500 hover:text-ink-secondary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60"
+      className="control pin-bottom fixed left-1/2 z-[60] -translate-x-1/2 px-5 font-sans text-[9.5px] uppercase tracking-widest2 text-ink-secondary/70 transition-colors duration-500 hover:text-ink-secondary"
     >
       Watch again
     </motion.button>

@@ -120,6 +120,36 @@ http://localhost:3000/?act=letter
 
 Valid values: `opening`, `receipt`, `letter`, `credits`, `final`, `fold`.
 
+## Deploying
+
+Push to Vercel; there is nothing to configure. Metadata, the social card, the
+favicon, the Apple touch icon, the web manifest and `robots.txt` are all
+generated at build time from files in `app/` — there are no binary assets to
+keep in sync with the copy.
+
+Absolute URLs come from `VERCEL_PROJECT_PRODUCTION_URL` at build time. To pin
+them to a custom domain, set `NEXT_PUBLIC_SITE_URL`.
+
+**The page is indexable.** It's a personal letter, so you may not want that —
+[`app/robots.ts`](app/robots.ts) says how to close it, and what it costs.
+
+```bash
+npm run check   # typecheck, lint with zero warnings, production build
+```
+
+## Browser support
+
+The burn is the only part with a real compatibility surface. The mask is
+defined in **user space at the paper's measured pixel size** rather than in
+`objectBoundingBox` units — more work, since the size has to be measured and
+fed in, but object-bounding-box mask content on an HTML element is the least
+reliably implemented corner of CSS masking and this is the path every engine
+treats the same. Both `mask-image` and `-webkit-mask-image` are set.
+
+If a browser can't resolve the mask at all, the receipt still curls, scorches
+and fades away over the back half of the burn rather than sitting there intact
+or vanishing in one frame.
+
 ## Accessibility
 
 `prefers-reduced-motion` is honoured throughout: particle canvases don't mount,
@@ -127,14 +157,34 @@ Lenis stays off, the print sequence collapses to a single fade, the burn is
 shortened, and the fold resolves straight to its closing line. The piece still
 tells the whole story, just without the motion.
 
-Every control is a real `<button>`. The skip and continue affordances stay in
-the tab order even while they're invisible, and focusing one brings it into
-view, so they're never a trap for anyone navigating by keyboard. Scene changes
-are announced through a polite live region.
+Every control is a real `<button>`, at least 44×44, with a gold focus ring
+defined once globally so no component can accidentally suppress it. The skip
+and continue affordances stay in the tab order even while they're invisible,
+and focusing one brings it into view, so they're never a trap for anyone
+navigating by keyboard. Scene changes are announced through a polite live
+region. Pinch-zoom is deliberately left enabled — the double-tap delay is
+handled with `touch-action` instead of by locking the viewport.
+
+## Mobile
+
+Safe-area insets are respected on every fixed control. Heights that matter use
+`dvh`, so nothing jumps when iOS Safari's toolbars slide away, and the paper
+re-measures on `visualViewport` resize as well as the usual events.
+
+The receipt is the tight case: it's taller than a phone, and every line on it
+matters, so it scales to fit rather than truncating — with tighter padding and
+a higher floor on small screens, which keeps it at roughly 10–11px effective
+type on a 375×812 viewport instead of the 6px a naive scale would give.
 
 ## Performance
 
 The three late acts are code-split and warmed in the background while the letter
-is on screen, so they're loaded long before anyone can reach them. Per-frame
-work — the burn threshold, the flicker, the particle field — is written to
-MotionValues and canvas, never to React state.
+is on screen. Only the two fonts used by the opening are preloaded; the other
+four are fetched when they're first needed, a minute or more in.
+
+Per-frame work — the burn threshold, the flicker, the particle field — is
+written to MotionValues and canvas, never to React state. The word-by-word
+letter animates opacity and transform only: a blur there would be prettier by a
+hair and would put a filter layer on every one of ~200 words. The particle
+emitter caches its layout read across frames instead of forcing a synchronous
+layout every one, and thins its budget on phones.

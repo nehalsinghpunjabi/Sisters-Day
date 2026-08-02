@@ -36,7 +36,7 @@ export default function SkipHint({ onSkip, after = 6 }: Props) {
         pointerEvents: shown ? 'auto' : 'none',
       }}
       transition={{ duration: 2, ease: EASE_OUT }}
-      className="fixed bottom-7 right-7 z-[60] rounded-full px-3 py-1.5 font-sans text-[9.5px] uppercase tracking-widest2 text-ink-secondary/70 transition-colors duration-500 hover:text-ink-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60"
+      className="control pin-bottom pin-right fixed z-[60] px-4 font-sans text-[9.5px] uppercase tracking-widest2 text-ink-secondary/70 transition-colors duration-500 hover:text-ink-primary focus-visible:opacity-100"
     >
       Skip
     </motion.button>

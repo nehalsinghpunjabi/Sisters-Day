@@ -14,7 +14,6 @@ export const DUR = {
   /** Receipt act */
   deskReveal: 3.2,
   receiptRise: 2.4,
-  itemStagger: 0.46,
   receiptHold: 3.6,
 
   /** Burn */
@@ -28,12 +27,6 @@ export const DUR = {
   /** Credits */
   creditsClosingIn: 3,
   creditsWishIn: 2.8,
-
-  /** Finale */
-  finalFade: 3.4,
-
-  /** Fold */
-  foldStep: 1.5,
 } as const;
 
 /**

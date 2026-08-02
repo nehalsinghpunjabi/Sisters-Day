@@ -79,7 +79,7 @@ const Receipt = forwardRef<HTMLDivElement, Props>(function Receipt(
     <div
       ref={ref}
       style={{ clipPath: RECEIPT_CLIP, ...maskStyle }}
-      className="thermal-paper relative w-[min(86vw,368px)] px-6 py-6 font-receipt text-[11.5px] leading-[1.65] text-paper-ink sm:px-7 sm:py-7 sm:text-[12.5px]"
+      className="thermal-paper relative w-[min(88vw,368px)] px-5 py-5 font-receipt text-[11px] leading-[1.6] text-paper-ink sm:px-7 sm:py-7 sm:text-[12.5px] sm:leading-[1.65]"
     >
       <PaperUnderlay />
 

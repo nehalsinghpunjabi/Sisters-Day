@@ -10,8 +10,12 @@
     --secondary: #a1a1aa;
     --accent: #f4c2c2;
     --gold: #e6c78b;
-    /* Real viewport height on mobile, kept in sync from JS. */
-    --vh: 1vh;
+
+    /* Notches, home indicators, and rounded display corners. */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
   }
 
   html,
@@ -22,9 +26,34 @@
     text-rendering: optimizeLegibility;
   }
 
+  html {
+    /* Nothing in this piece ever scrolls sideways. */
+    max-width: 100%;
+    overflow-x: hidden;
+    /* iOS: don't resize type when the phone is turned. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
+    max-width: 100%;
     overflow: hidden;
     overscroll-behavior: none;
+    /* Kills the 300ms double-tap-to-zoom delay without blocking pinch. */
+    touch-action: manipulation;
+  }
+
+  /* Controls are dark-on-dark; the focus ring has to be unmistakable. */
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+
+  button {
+    touch-action: manipulation;
+    /* No blue flash on tap in iOS Safari. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
@@ -60,10 +89,39 @@
     text-wrap: balance;
   }
 
+  /*
+   * Every on-screen control. Meets the 44×44 minimum touch target on phones
+   * regardless of how small its label is, and clears the home indicator and
+   * any notch on iPhones.
+   */
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 999px;
+    touch-action: manipulation;
+  }
+
+  .pin-bottom {
+    bottom: calc(1.25rem + var(--safe-b));
+  }
+
+  .pin-top {
+    top: calc(1.25rem + var(--safe-t));
+  }
+
+  .pin-right {
+    right: calc(1rem + var(--safe-r));
+  }
+
   /* Thin scrollbars inside the letter, barely visible. */
   .quiet-scroll {
     scrollbar-width: thin;
     scrollbar-color: rgba(230, 199, 139, 0.18) transparent;
+    /* Momentum scrolling on older iOS. */
+    -webkit-overflow-scrolling: touch;
   }
   .quiet-scroll::-webkit-scrollbar {
     width: 4px;
@@ -78,11 +136,6 @@
 }
 
 @layer utilities {
-  .h-screen-safe {
-    height: 100vh;
-    height: 100dvh;
-  }
-
   /* Warm key light falling from upper-left, as if from a desk lamp. */
   .desk-light {
     background:

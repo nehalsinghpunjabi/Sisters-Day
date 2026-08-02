@@ -66,12 +66,14 @@ function Handwritten({
         // adds the unevenness on top of it.
         <Fragment key={`${stroke.word}-${i}`}>
         <motion.span
+          // Opacity and transform only. A blur here would be prettier by a
+          // hair and would put a filter layer on every one of ~200 words —
+          // the one thing guaranteed to drop frames on a phone.
           variants={{
-            hidden: { opacity: 0, y: stroke.dy + 7, filter: 'blur(4px)' },
+            hidden: { opacity: 0, y: stroke.dy + 7 },
             visible: {
               opacity: stroke.opacity,
               y: stroke.dy,
-              filter: 'blur(0px)',
               transition: {
                 duration: 0.5,
                 delay: delay + stroke.delay,
@@ -143,7 +145,9 @@ export default function LetterAct({
       >
         <div
           ref={contentRef}
-          className="mx-auto max-w-2xl px-7 pb-[30vh] pt-[26vh] sm:px-10"
+          // dvh, so the leading and trailing space don't jump when iOS
+          // Safari's toolbars slide away mid-read.
+          className="mx-auto max-w-2xl px-7 pb-[30dvh] pt-[24dvh] sm:px-10"
         >
           <Handwritten
             reduced={reduced}
@@ -202,13 +206,16 @@ export default function LetterAct({
         type="button"
         onClick={onComplete}
         initial={false}
+        // `x` is animated here rather than set with a translate class,
+        // because animating `y` hands the whole transform to Framer.
         animate={{
           opacity: finished ? 1 : 0,
+          x: '-50%',
           y: finished ? 0 : 10,
           pointerEvents: finished ? 'auto' : 'none',
         }}
         transition={{ duration: 1.4, ease: EASE_OUT }}
-        className="group absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-5 py-2 text-ink-secondary transition-colors hover:text-ink-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60"
+        className="control pin-bottom group absolute left-1/2 z-20 flex-col gap-2 px-6 py-2 text-ink-secondary transition-colors hover:text-ink-primary focus-visible:opacity-100"
       >
         <span className="font-sans text-[10px] uppercase tracking-widest2">
           Continue
