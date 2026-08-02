@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #09090b;
+    --surface: #18181b;
+    --primary: #fafafa;
+    --secondary: #a1a1aa;
+    --accent: #f4c2c2;
+    --gold: #e6c78b;
+    /* Real viewport height on mobile, kept in sync from JS. */
+    --vh: 1vh;
+  }
+
+  html,
+  body {
+    @apply bg-ink-bg text-ink-primary;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    background: rgba(244, 194, 194, 0.22);
+    color: #fafafa;
+  }
+}
+
+@layer components {
+  /* A full-bleed stage layer. Every act is one of these. */
+  .stage-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Very restrained glass — a breath of surface, not a panel. */
+  .glass {
+    background: linear-gradient(
+      160deg,
+      rgba(250, 250, 250, 0.045),
+      rgba(250, 250, 250, 0.012) 55%,
+      rgba(250, 250, 250, 0.03)
+    );
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    border: 1px solid rgba(250, 250, 250, 0.07);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Thin scrollbars inside the letter, barely visible. */
+  .quiet-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(230, 199, 139, 0.18) transparent;
+  }
+  .quiet-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  .quiet-scroll::-webkit-scrollbar-thumb {
+    background: rgba(230, 199, 139, 0.18);
+    border-radius: 99px;
+  }
+  .quiet-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  .h-screen-safe {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Warm key light falling from upper-left, as if from a desk lamp. */
+  .desk-light {
+    background:
+      radial-gradient(
+        70% 55% at 38% 22%,
+        rgba(255, 216, 158, 0.16) 0%,
+        rgba(255, 200, 140, 0.07) 32%,
+        rgba(0, 0, 0, 0) 68%
+      ),
+      radial-gradient(
+        120% 90% at 50% 50%,
+        rgba(0, 0, 0, 0) 40%,
+        rgba(0, 0, 0, 0.55) 100%
+      );
+  }
+
+  /* Dark walnut desk: broad tone + fine grain + long grain streaks. */
+  .desk-wood {
+    background-color: #14100d;
+    background-image:
+      repeating-linear-gradient(
+        92deg,
+        rgba(255, 255, 255, 0.014) 0px,
+        rgba(255, 255, 255, 0.014) 1px,
+        rgba(0, 0, 0, 0) 1px,
+        rgba(0, 0, 0, 0) 4px
+      ),
+      repeating-linear-gradient(
+        88deg,
+        rgba(0, 0, 0, 0.4) 0px,
+        rgba(0, 0, 0, 0) 3px,
+        rgba(0, 0, 0, 0) 26px,
+        rgba(0, 0, 0, 0.34) 29px
+      ),
+      linear-gradient(178deg, #1d1610 0%, #120e0a 46%, #0b0908 100%);
+  }
+
+  .vignette {
+    background: radial-gradient(
+      110% 78% at 50% 46%,
+      rgba(0, 0, 0, 0) 42%,
+      rgba(0, 0, 0, 0.42) 76%,
+      rgba(9, 9, 11, 0.9) 100%
+    );
+  }
+
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  /* Thermal paper: warm cream, lit from the upper left, mottled by age. */
+  .thermal-paper {
+    background-color: #f2ede4;
+    background-image:
+      /* The lamp falls across the top-left corner. */
+      radial-gradient(
+        90% 55% at 26% 4%,
+        rgba(255, 250, 238, 0.95) 0%,
+        rgba(255, 250, 238, 0) 58%
+      ),
+      /* ...and the far corner falls away from it. */
+      radial-gradient(
+        80% 60% at 96% 100%,
+        rgba(120, 104, 82, 0.14) 0%,
+        rgba(120, 104, 82, 0) 62%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(212, 199, 178, 0) 0%,
+        rgba(198, 183, 160, 0.14) 48%,
+        rgba(212, 199, 178, 0) 100%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.016) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0) 5px
+      );
+  }
+
+  /*
+   * Paper fibre. Fine, stretched horizontally the way pulp actually lies,
+   * and sitting under the ink rather than over it.
+   */
+  .paper-fibre {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.42' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+  }
+
+  /*
+   * Creases. Two soft folds and one sharper one, each a thin bright line with
+   * its own shadow — which is all a wrinkle really is under a lamp.
+   */
+  .paper-creases {
+    background-image:
+      linear-gradient(
+        99deg,
+        transparent 28%,
+        rgba(255, 252, 244, 0.5) 29.2%,
+        rgba(139, 124, 100, 0.16) 30.4%,
+        transparent 32%
+      ),
+      linear-gradient(
+        84deg,
+        transparent 61%,
+        rgba(255, 252, 244, 0.34) 62.1%,
+        rgba(139, 124, 100, 0.11) 63.1%,
+        transparent 65%
+      ),
+      linear-gradient(
+        177deg,
+        transparent 44%,
+        rgba(255, 252, 244, 0.26) 45%,
+        rgba(139, 124, 100, 0.09) 46%,
+        transparent 48%
+      );
+  }
+
+  /*
+   * A cup was set down here once. Two rings, because the second pass is never
+   * quite on the first, and darkest at the rim where the coffee dried last.
+   */
+  .coffee-ring {
+    background-image:
+      radial-gradient(
+        circle at 50% 50%,
+        rgba(122, 84, 48, 0) 56%,
+        rgba(122, 84, 48, 0.2) 62%,
+        rgba(104, 70, 38, 0.26) 66%,
+        rgba(122, 84, 48, 0.08) 70%,
+        rgba(122, 84, 48, 0) 74%
+      ),
+      radial-gradient(
+        circle at 47% 53%,
+        rgba(122, 84, 48, 0) 62%,
+        rgba(122, 84, 48, 0.09) 68%,
+        rgba(122, 84, 48, 0) 76%
+      ),
+      radial-gradient(
+        circle at 50% 50%,
+        rgba(140, 104, 62, 0.05) 0%,
+        rgba(140, 104, 62, 0.02) 50%,
+        rgba(140, 104, 62, 0) 62%
+      );
+  }
+
+  .will-change-transform-opacity {
+    will-change: transform, opacity;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
