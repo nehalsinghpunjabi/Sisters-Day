@@ -2,6 +2,10 @@
 
 An interactive short film in the shape of a website. A thank-you letter to my sister.
 
+[**Experience it live**](https://sisters-day-khaki.vercel.app) · Built with Next.js, TypeScript, Tailwind CSS, Framer Motion, Canvas and the Web Audio API.
+
+> A single-page cinematic experience where every visual, sound and pause supports the story.
+
 ```bash
 npm install && npm run dev
 ```
