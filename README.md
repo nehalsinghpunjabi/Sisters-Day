@@ -6,6 +6,8 @@ An interactive short film in the shape of a website. A thank-you letter to my si
 
 > A single-page cinematic experience where every visual, sound and pause supports the story.
 
+![The receipt act: a printed thermal receipt from "Sister & Co." on a dark desk, with its total marked already paid](docs/receipt.jpg)
+
 ```bash
 npm install && npm run dev
 ```
